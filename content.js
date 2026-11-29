@@ -211,11 +211,42 @@ function getAllVideos(root = document) {
 
 function getPageVideo() {
   const videos = getAllVideos();
+  const playingVideos = videos.filter(videoUtils.isPlaying);
+
+  const hostname = globalThis.location?.hostname ?? '';
+  const isYouTubeShortsPage =
+    (hostname === 'youtube.com' || hostname.endsWith('.youtube.com')) &&
+    /^\/shorts(?:\/|$)/.test(globalThis.location.pathname ?? '');
+
+  if (isYouTubeShortsPage) {
+    const visibleVideos = videos
+      .map((video) => ({
+        video,
+        area: videoUtils.getVisibleArea(video, window.innerWidth, window.innerHeight),
+      }))
+      .filter(({ area }) => area > 0);
+
+    if (visibleVideos.length > 0) {
+      const visiblePlayingVideos = visibleVideos.filter(({ video }) => playingVideos.includes(video));
+      const candidates = visiblePlayingVideos.length > 0 ? visiblePlayingVideos : visibleVideos;
+      return candidates.reduce((best, candidate) => {
+        if (candidate.area > best.area) return candidate;
+        if (
+          candidate.area === best.area &&
+          candidate.video === activeVideo &&
+          best.video !== activeVideo
+        ) {
+          return candidate;
+        }
+        return best;
+      }).video;
+    }
+  }
+
   if (activeVideo && videos.includes(activeVideo) && videoUtils.isPlaying(activeVideo)) {
     return activeVideo;
   }
 
-  const playingVideos = videos.filter(videoUtils.isPlaying);
   if (playingVideos.length > 0) {
     return playingVideos.reduce((best, video) =>
       videoUtils.getVisibleArea(video, window.innerWidth, window.innerHeight) >

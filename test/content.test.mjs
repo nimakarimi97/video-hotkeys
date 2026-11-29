@@ -7,7 +7,12 @@ import vm from 'node:vm';
 const source = await readFile(new URL('../content.js', import.meta.url), 'utf8');
 const utilitiesSource = await readFile(new URL('../content-utils.js', import.meta.url), 'utf8');
 
-function createHarness(initialStorage = {}, videoOverrides = [{}], apiName = 'chrome') {
+function createHarness(
+  initialStorage = {},
+  videoOverrides = [{}],
+  apiName = 'chrome',
+  pageLocation = { hostname: 'example.com', pathname: '/' }
+) {
   const storage = { ...initialStorage };
   const listeners = {};
   const appendedElements = [];
@@ -50,11 +55,12 @@ function createHarness(initialStorage = {}, videoOverrides = [{}], apiName = 'ch
       listeners[`window:${type}:${capture ? 'capture' : 'bubble'}`] = listener;
     },
     innerWidth: 1200,
+    innerHeight: 800,
     setTimeout: (callback) => callback()
   };
 
   const navigator = { userActivation: { isActive: true } };
-  const context = { [apiName]: webExtensionApi, document, window, navigator };
+  const context = { [apiName]: webExtensionApi, document, window, navigator, location: pageLocation };
   vm.runInNewContext(utilitiesSource, context);
   vm.runInNewContext(source, context);
 
@@ -131,6 +137,51 @@ test('uses customizable seek intervals', () => {
 
 test('controls the currently playing video instead of the first video', () => {
   const harness = createHarness({}, [{ paused: true }, { paused: false }]);
+
+  harness.dispatch({ key: 'ArrowRight' });
+
+  assert.equal(harness.videos[0].currentTime, 100);
+  assert.equal(harness.videos[1].currentTime, 105);
+});
+
+test('targets the visible playing Short instead of a stale offscreen video', () => {
+  const harness = createHarness(
+    {},
+    [
+      {
+        paused: false,
+        getBoundingClientRect: () => ({ left: 0, right: 500, top: -700, bottom: -100 }),
+      },
+      {
+        paused: false,
+        getBoundingClientRect: () => ({ left: 0, right: 500, top: 0, bottom: 700 }),
+      },
+    ],
+    'chrome',
+    { hostname: 'www.youtube.com', pathname: '/shorts/current' }
+  );
+  harness.listeners['document:play']({ target: harness.videos[0] });
+
+  harness.dispatch({ key: 'ArrowRight' });
+
+  assert.equal(harness.videos[0].currentTime, 100);
+  assert.equal(harness.videos[1].currentTime, 105);
+});
+
+test('targets the visible paused Short when multiple Shorts videos are loaded', () => {
+  const harness = createHarness(
+    {},
+    [
+      {
+        getBoundingClientRect: () => ({ left: 0, right: 500, top: -700, bottom: -100 }),
+      },
+      {
+        getBoundingClientRect: () => ({ left: 0, right: 500, top: 0, bottom: 700 }),
+      },
+    ],
+    'chrome',
+    { hostname: 'www.youtube.com', pathname: '/shorts/current' }
+  );
 
   harness.dispatch({ key: 'ArrowRight' });
 
