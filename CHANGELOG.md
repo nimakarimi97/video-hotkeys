@@ -2,6 +2,20 @@
 
 All notable changes to Video Hotkeys are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.4] - 2026-11-29
+
+### Added
+
+- Added a popup link to a troubleshooting guide for course windows and embedded players, with an optional standalone controls script for cases where the extension cannot run.
+
+### Improved
+
+- Extended shortcut support to inherited-origin and `about:blank` frames, helping the extension reach more embedded players.
+
+### Fixed
+
+- Target the visible YouTube Short when multiple videos are present, instead of controlling a stale offscreen video.
+
 ## [1.6.3] - 2026-10-26
 
 ### Fixed
