@@ -85,6 +85,8 @@ Temporary extensions remain installed until Firefox restarts. Signed release bui
 
 Right-clicking the icon opens Chrome's extension context menu rather than the Video Hotkeys popup.
 
+For course popups, different browser profiles, or embedded players, select **Not working in a course window? Open troubleshooting guide** in the popup. The [separate guide](https://nimakarimi.me/video-hotkeys-help) explains browser settings, normal-tab alternatives, and optional manual video controls. Opening this link navigates to the website; the extension itself does not fetch remote code.
+
 ## Privacy And Permissions
 
 Video Hotkeys requests only the WebExtensions `storage` permission. It stores the enabled state and your two seek intervals locally.

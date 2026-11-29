@@ -215,6 +215,22 @@ kbd {
   content: "|";
 }
 
+.help-link {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.help-link a {
+  color: #8f3f28;
+  text-underline-offset: 2px;
+}
+
+.help-link a:focus-visible {
+  outline: 2px solid #b34e31;
+  outline-offset: 2px;
+}
+
 footer {
   display: flex;
   align-items: center;
